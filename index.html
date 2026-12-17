@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Bowl tracker</title>
+<meta name="claude:search" content="A live leaderboard and tracker for a family college football bowl pick'em pool. It shows standings with each person's record and win percentage, live games with scores and who picked each side, finished results and the upcoming bowl schedule showing everyone's picks, and a playoff bonus bracket. Turf-green scoreboard look. Also called a bowl pool tracker or pick'em standings page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1410);--panel:light-dark(#f3f6f3,#131f19);--card:light-dark(#ffffff,#182720);--ink:light-dark(#10201a,#e8efe9);--mute:light-dark(#56675d,#93a69a);--line:light-dark(#dfe6e0,#24352c);--turf:light-dark(#1b6a3a,#0f3d22);--turf2:light-dark(#145530,#0b301a);--acc:#ff6a13;--win:light-dark(#17803f,#52d68e);--loss:light-dark(#c4331a,#ff7d66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,38px);font-weight:800}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--turf);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.07) calc(10% - 2px) 10%)}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(40px,7vw,64px);font-weight:800}
+.sub{margin:6px 0 0;color:#d8ecdf;font-size:16px}
+.demo{display:inline-block;margin-top:10px;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:6px;font-size:14px;color:#fff}
+nav{display:flex;gap:6px;margin-top:20px;flex-wrap:nowrap}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12)}
+nav a:hover{background:rgba(255,255,255,.22)}
+</style>
+<header class="band" style="padding-bottom:20px">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Family Bowl 2026–27</h1>
+    <p class="sub">40 bowl and first-round games · Playoff bonus picks</p>
+    <span class="demo" id="clock">Preview</span>
+   </div>
+  </div>
+  <nav class="scroll" aria-label="Sections">
+   <a href="#standings">Standings</a><a href="#live">Live</a><a href="#results">Results</a><a href="#upcoming">Upcoming</a><a href="#playoff">Playoff bonus</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+.hero{background:var(--turf2);padding-top:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ph h2{font-size:30px}
+.note{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+th:nth-child(2){text-align:left}
+td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+#lb tr{cursor:pointer}
+#lb tr:hover td{background:var(--panel)}
+.rk{font:800 22px "Barlow Condensed",sans-serif;text-align:center;width:44px}
+.nm{text-align:left;font-weight:700;font-size:17px}
+.nm small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.pct{font:700 20px "Barlow Condensed",sans-serif}
+.mv{font-size:13px;font-weight:700}
+.up{color:var(--win)}.dn{color:var(--loss)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--loss)}
+.dots i.y{background:var(--win)}
+.out{font-size:12px;font-weight:700;color:var(--loss);margin-left:6px}
+@media(max-width:560px){.hide{display:none}.pane{padding:12px}td,th{padding:8px 4px}}
+</style>
+<section class="band hero" id="standings">
+ <div class="wrap grid">
+  <div class="pane">
+   <div class="ph"><h2>Standings</h2><span class="note">Win % decides the title · tap a name for picks</span></div>
+   <div class="scroll"><table>
+    <thead><tr><th style="text-align:center">#</th><th>Name</th><th>W–L</th><th class="hide">Bonus</th><th>Pct</th><th class="hide">Last 5</th><th class="hide">Max</th></tr></thead>
+    <tbody id="lb"></tbody>
+   </table></div>
+   <p class="note" style="margin:10px 0 0">Pct = (wins + bonus wins) ÷ games decided. Max = the most points still possible; "out" means they can no longer catch the leader.</p>
+  </div>
+  <div id="live" class="pane">
+   <div class="ph"><h2 id="livehd">Live now</h2><span class="note" id="livecount"></span></div>
+   <div id="lv"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+/* live cards */
+.lc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.lc:last-child{margin-bottom:0}
+.lch{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px;gap:8px}
+.lch b{color:var(--loss);font-weight:700}
+.lch b.ko{color:var(--ink)}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0}
+.tm+.tm{border-top:1px dashed var(--line)}
+.tn{font-weight:700;font-size:17px}
+.tn small{color:var(--mute);font-weight:500}
+.sc{font:800 34px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:13px;background:var(--panel);border-radius:999px;padding:2px 9px;border:0;cursor:pointer}
+.wp{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;background:var(--line)}
+.wp i{background:var(--turf)}
+.wpl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:3px}
+</style>
+
+<style>
+.day{margin:26px 0 8px;font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
+.gm{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.gm{grid-template-columns:minmax(0,1fr);gap:6px}}
+.gi b{display:block;font-weight:700}
+.gi span{display:block;font-size:14px;color:var(--mute)}
+.got{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--ink)}
+.got em{font-style:normal;color:var(--acc)}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sd.won{outline:2px solid var(--win)}
+.sd.lost{opacity:.62}
+.fs{font:800 28px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.wl{font-size:12px;font-weight:800;color:var(--win);margin-left:6px}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.st .tn{font-size:16px}
+.sp{font-size:13px;color:var(--mute);white-space:nowrap}
+.cons{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin:0 0 6px}
+.cons i{background:var(--turf)}
+.tbd{color:var(--mute);font-size:14px}
+</style>
+<section class="band" id="results">
+ <div class="wrap">
+  <div class="ph"><h2>Results</h2><span class="note" id="rcount"></span></div>
+  <div id="rs"></div>
+ </div>
+</section>
+
+<section class="band" id="upcoming" style="background:var(--panel)">
+ <div class="wrap">
+  <div class="ph"><h2>Upcoming games</h2><span class="note">All times Central · spreads are sample numbers</span></div>
+  <div id="up"></div>
+ </div>
+</section>
+
+
+<style>
+.qf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.qf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.qf{grid-template-columns:minmax(0,1fr)}}
+.qc{border:1px solid var(--line);border-radius:12px;padding:12px}
+.qc h3{font-size:22px}
+.qc .note{display:block;margin-bottom:8px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:5px 0;font-size:15px}
+.cr .bar{grid-column:1/-1;margin-top:0}
+.cr.dead{color:var(--mute);text-decoration:line-through}
+.cr.dead .bar i{background:var(--loss)}
+.champ{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:700px){.champ{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="playoff">
+ <div class="wrap">
+  <div class="ph"><h2>Playoff bonus picks</h2><span class="note">Correct bonus picks add a win · wrong ones cost nothing</span></div>
+  <div class="qf" id="qf"></div>
+  <div class="champ">
+   <div class="qc"><h3>Semifinal picks</h3><span class="note">Sample bracket pairing</span><div id="sfp"></div></div>
+   <div class="qc"><h3>Champion picks</h3><span class="note">Tiebreaker (total points in the title game) is collected before that game</span><div id="ncp"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100% - 24px));max-height:88vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{position:sticky;top:0;background:var(--turf);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dh h2{font-size:34px}
+.dh p{margin:4px 0 0;color:#d8ecdf}
+.dx{min-width:44px;min-height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
+.db{padding:14px 18px 20px}
+.cmp{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cmp select{min-height:44px;font-size:16px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pk small{color:var(--mute);display:block}
+.mk{font-weight:800;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.mk.y{color:var(--win)}.mk.n{color:var(--loss)}.mk.p{color:var(--mute)}
+</style>
+<dialog id="pd" aria-labelledby="pdn">
+ <div class="dh"><div><h2 id="pdn"></h2><p id="pds"></p></div><button class="dx" id="pdx" type="button" aria-label="Close">×</button></div>
+ <div class="db">
+  <div class="cmp"><label for="vs">Compare with</label><select id="vs"></select></div>
+  <div id="pdl"></div>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=rng(2026122);
+const NOW=new Date(2026,11,17,10,0);
+const pd=s=>{const[m,d,h,mi]=s.split(/[- :]/).map(Number);return new Date(m===1?2027:2026,m-1,d,h,mi)};
+const fT=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' CT';
+const fD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+/* real 2026-27 matchups (times Central); fav side 0=away 1=home, spread is sample */
+const RAW=[
+['Salute to Veterans Bowl','Kennesaw State','Tulsa','12-15 16:30','ESPN',1,3.5],
+['Frisco Football Classic','Buffalo','North Texas','12-15 20:00','ESPN',1,11.5],
+['San Juan Bowl','South Alabama','Fresno State','12-16 18:30','CBSSN',1,6.5],
+['Boca Raton Bowl','UConn','Florida Atlantic','12-18 10:00','ESPN',0,4],
+['Gasparilla Bowl','Cincinnati','Alabama','12-18 13:30','ESPN',1,9.5,0,13],
+['CFP first round','Indiana','BYU','12-18 19:00','ESPN',0,2.5,9,8,'R1'],
+['CFP first round','Iowa','Tennessee','12-19 11:00','ABC/ESPN',1,6,11,6,'R1'],
+['CFP first round','Boise State','Texas','12-19 14:30','TNT',1,13,12,5,'R1'],
+['CFP first round','Texas Tech','Miami','12-19 18:30','TNT',1,3,10,7,'R1'],
+['Myrtle Beach Bowl','App State','Middle Tennessee','12-21 10:00','ESPN',0,5],
+['Famous Idaho Potato Bowl','Western Michigan','Texas State','12-21 13:30','ESPN',1,3],
+['Puerto Rico Bowl','Delaware','Miami (OH)','12-22 12:30','ESPN',1,2.5],
+['Cure Bowl','Toledo','Georgia Southern','12-22 16:00','ESPN',0,6],
+['Independence Bowl','Arizona State','Washington','12-22 19:30','ESPN',1,3.5,0,22],
+['New Orleans Bowl','Louisiana','Jacksonville State','12-23 13:00','ESPN',1,1.5],
+['Armed Forces Bowl','UTSA','Air Force','12-23 16:30','ESPN',0,7],
+['Poinsettia Bowl','Stanford','Oregon State','12-23 18:30','The CW',1,2],
+['Frisco Bowl','Liberty','New Mexico','12-23 20:00','ESPN',0,4],
+['New Mexico Bowl','Wyoming','Tulane','12-24 13:30','ESPN',1,7.5],
+["Hawai'i Bowl",'San Diego State','UNLV','12-24 18:00','ESPN',1,3],
+['Pinstripe Bowl','Virginia','Northwestern','12-26 11:00','ABC',0,2],
+['Fenway Bowl','James Madison','Pitt','12-26 13:00','ESPN',1,3],
+["Duke's Mayo Bowl",'Illinois','North Carolina','12-26 14:30','ABC',0,4.5],
+['68 Ventures Bowl','Marshall','Central Michigan','12-26 16:30','ESPN',0,2.5],
+['Cactus Bowl','Minnesota','UCF','12-26 18:30','ABC',1,1],
+['Military Bowl','Army','Virginia Tech','12-28 13:00','ESPN',1,3.5],
+['Holiday Bowl','Duke','Arizona','12-28 16:00','The CW',1,6,0,16],
+['Birmingham Bowl','East Carolina','South Carolina','12-29 13:00','ESPN',1,8],
+['Pop-Tarts Bowl','Oklahoma State','Clemson','12-29 16:30','ESPN',1,6.5],
+['Alamo Bowl','Houston','Oregon','12-29 20:00','ESPN',1,4,18,17],
+['Gator Bowl','Louisville','Auburn','12-30 10:30','ESPN',1,2.5,0,23],
+['Music City Bowl','Penn State','Kentucky','12-30 14:00','ESPN',0,1.5,0,24],
+['ReliaQuest Bowl','Florida','Nebraska','12-31 11:00','ESPN',0,3,19,0],
+['Sun Bowl','SMU','UCLA','12-31 13:00','CBS',0,2],
+['Las Vegas Bowl','USC','Ole Miss','12-31 14:45','ESPN',1,2.5,12,21],
+['Texas Bowl','Baylor','Missouri','12-31 18:30','ESPN',1,3],
+['Citrus Bowl','Oklahoma','Wisconsin','01-02 11:00','ABC',0,5,14,25],
+['First Responder Bowl','Memphis','Louisiana Tech','01-02 14:30','ABC',0,6],
+['Arizona Bowl','Ohio','North Dakota State','01-02 15:30','The CW',1,3],
+['Liberty Bowl','Iowa State','LSU','01-02 18:30','ABC',1,4]
+];
+const G=RAW.map((r,i)=>({i,b:r[0],t:[r[1],r[2]],d:pd(r[3]),tv:r[4],fav:r[5],sp:r[6],s:[r[7]||0,r[8]||0],r:r[9]||''}));
+/* playoff rounds: QF feeder = first-round game index */
+const QF=[['Fiesta Bowl',8,'Utah',2,'12-30 18:30','TNT'],['Cotton Bowl',6,'Notre Dame',3,'01-01 11:00','TNT'],['Peach Bowl',5,'Georgia',1,'01-01 15:00','ABC/ESPN'],['Rose Bowl',7,'Wake Forest',4,'01-01 19:00','ESPN']];
+const L=[];
+QF.forEach((q,k)=>L.push({i:40+k,b:q[0]+' · CFP quarterfinal',r:'QF',src:[q[1]],seed:q[2],sn:q[3],d:pd(q[4]),tv:q[5]}));
+L.push({i:44,b:'Orange Bowl · CFP semifinal',r:'SF',src:[40,41],d:pd('01-14 18:30'),tv:'TNT'});
+L.push({i:45,b:'Sugar Bowl · CFP semifinal',r:'SF',src:[42,43],d:pd('01-15 18:30'),tv:'ABC/ESPN'});
+L.push({i:46,b:'National Championship',r:'NC',src:[44,45],d:pd('01-25 18:30'),tv:'ABC'});
+const ALL=[...G,...L];
+
+/* real finals so far: [away, home] */
+const FINAL={0:[23,29],1:[35,44],2:[7,38]};
+G.forEach(g=>{if(FINAL[g.i]){g.st='final';g.sc=FINAL[g.i];g.w=g.sc[1]>g.sc[0]?1:0}else g.st='pre'});
+L.forEach(g=>g.st='pre');
+
+/* members and real records; individual picks are placeholders until the form export arrives.
+   miss = which of the first three games a 2-1 member got wrong (placeholder) */
+const PEOPLE=[['Cale','The Chairman',.7],['Corbin','',.66],['Riley','',.6],['Nick','',.64],['Jonathan','Uncle Jonfun',.58],['Missy','',.68],['Brendan','',.66],['Mary Kathryn','',.62],
+ ['Aimee','',.72,0],['Britton','',.7,2],['Marin','',.6,0],['Curt','',.64,1],['Hailey','',.56,2]];
+const P=PEOPLE.map(([n,nick,s,miss])=>{
+ const pk=G.map(g=>g.st==='final'?(miss===g.i?1-g.w:g.w):R()<s?g.fav:1-g.fav);
+ const qf=QF.map(q=>{const f=G[q[1]];return R()<.55?q[2]:f.t[R()<.62?f.fav:1-f.fav]});
+ const sf=[qf[R()<.5?0:1],qf[R()<.5?2:3]];
+ return{n,nick,pk,bn:{40:qf[0],41:qf[1],42:qf[2],43:qf[3],44:sf[0],45:sf[1],46:sf[R()<.5?0:1]}};
+});
+/* result helpers */
+const res=(g,cut)=>g.st==='final'&&(!cut||g.d<cut)?g.w:null;
+const teams=(g,cut)=>{if(!g.r||g.r==='R1')return g.t;
+ if(g.r==='QF'){const f=ALL[g.src[0]],w=res(f,cut);return[w==null?null:f.t[w],g.seed]}
+ return g.src.map(j=>{const h=ALL[j],w=res(h,cut);if(w==null)return null;return teams(h,cut)[w]})};
+const winner=(g,cut)=>{const w=res(g,cut);if(w==null)return null;return teams(g,cut)[w]};
+
+function standings(cut){
+ const dead=new Set();
+ ALL.forEach(g=>{if(g.r){const w=res(g,cut);if(w!=null){const t=teams(g,cut);if(t[1-w])dead.add(t[1-w])}}});
+ const rows=P.map((p,pi)=>{
+  let W=0,Lo=0,B=0,left=0,hist=[];
+  G.forEach(g=>{const w=res(g,cut);if(w==null){left++;return}const ok=p.pk[g.i]===w;ok?W++:Lo++;hist.push([g.d,ok])});
+  let alive=0;
+  L.forEach(g=>{const wt=winner(g,cut);if(wt==null){left++;if(!dead.has(p.bn[g.i]))alive++}else if(p.bn[g.i]===wt)B++});
+  hist.sort((a,b)=>a[0]-b[0]);
+  const pts=W+B;
+  return{pi,n:p.n,W,Lo,B,pts,pct:W+Lo?(W+B)/(W+Lo):0,max:pts+left+alive,last:hist.slice(-5).map(h=>h[1])};
+ });
+ rows.sort((a,b)=>b.pct-a.pct||b.W-a.W||a.n.localeCompare(b.n));
+ rows.forEach((r,k)=>r.rk=k&&r.pct===rows[k-1].pct?rows[k-1].rk:k+1);
+ const top=rows[0].pts;rows.forEach(r=>r.out=r.max<top);
+ return rows;
+}
+const pickers=(g,side)=>P.filter(p=>p.pk[g.i]===side).map(p=>p.n);
+const chips=names=>names.map(n=>`<button type="button" class="chip" data-p="${esc(n)}">${esc(n)}</button>`).join('');
+const tname=(g,k)=>`${g.s[k]?`<small>${g.s[k]}</small> `:''}${esc(g.t[k])}`;
+
+function drawLB(){
+ const now=standings(),cnt={};now.forEach(r=>cnt[r.rk]=(cnt[r.rk]||0)+1);
+ $('#lb').innerHTML=now.map(r=>{const nick=P[r.pi].nick;
+  return`<tr data-p="${esc(r.n)}" tabindex="0">
+  <td class="rk">${cnt[r.rk]>1?'T':''}${r.rk}</td>
+  <td class="nm">${esc(r.n)}${r.out?'<span class="out">out</span>':''}${nick?`<small>${esc(nick)}</small>`:''}</td>
+  <td>${r.W}–${r.Lo}</td><td class="hide">+${r.B}</td>
+  <td class="pct">${(r.pct*100).toFixed(1)}%</td>
+  <td class="hide"><span class="dots">${r.last.map(x=>`<i class="${x?'y':''}"></i>`).join('')}</span></td>
+  <td class="hide">${r.max}</td></tr>`}).join('');
+ return now;
+}
+
+function wp(g){const f=Math.max(.02,(g.q==='Q4'?8.2:g.q==='Q3'?23:g.q==='Q2'?38:50)/60);
+ const z=(g.sc[1]-g.sc[0])/(13*Math.sqrt(f)+2)+(g.fav?1:-1)*g.sp*Math.sqrt(f)/13;return 1/(1+Math.exp(-1.7*z))}
+
+function drawLive(){
+ const lv=G.filter(g=>g.st==='live');
+ if(!lv.length)return drawNext();
+ $('#livehd').textContent='Live now';
+ $('#livecount').textContent=`${lv.length} game${lv.length===1?'':'s'} in progress`;
+ $('#lv').innerHTML=lv.map(g=>{const p=wp(g);return`<div class="lc">
+  <div class="lch"><span>${esc(g.b)} · ${esc(g.tv)}</span><b>${g.q} ${g.clk}</b></div>
+  ${[0,1].map(k=>`<div class="tm"><span class="tn">${tname(g,k)}</span><span class="sc">${g.sc[k]}</span><div class="chips">${chips(pickers(g,k))||'<span class="note">No one</span>'}</div></div>`).join('')}
+  <div class="wp"><i style="width:${(1-p)*100}%"></i></div>
+  <div class="wpl"><span>${esc(g.t[0])} ${Math.round((1-p)*100)}%</span><span>Win chance (sample)</span><span>${Math.round(p*100)}%</span></div>
+ </div>`}).join('');
+}
+function drawNext(){
+ const nx=G.filter(g=>g.st==='pre').sort((a,b)=>a.d-b.d),d0=nx[0].d.toDateString(),ng=nx.filter(g=>g.d.toDateString()===d0);
+ $('#livehd').textContent='Next up';
+ $('#livecount').textContent=`No games in progress · ${fD(nx[0].d)}`;
+ $('#lv').innerHTML=ng.map(g=>`<div class="lc"><div class="lch"><span>${esc(g.b)} · ${esc(g.tv)}</span><b class="ko">${fT(g.d)}</b></div>
+  ${[0,1].map(k=>`<div class="tm"><span class="tn">${tname(g,k)}</span><span class="sp">${g.fav===k?'−'+g.sp:''}</span><div class="chips">${chips(pickers(g,k))||'<span class="note">No one</span>'}</div></div>`).join('')}</div>`).join('');
+}
+
+const sides=(g,fin)=>`<div class="sides">${[0,1].map(k=>`<div class="sd${fin?(g.w===k?' won':' lost'):''}"><div class="st"><span class="tn">${tname(g,k)}${fin&&g.w===k?'<span class="wl">W</span>':''}</span>${fin?`<span class="fs">${g.sc[k]}</span>`:`<span class="sp">${g.fav===k?'−'+g.sp:''}</span>`}</div><div class="chips">${chips(pickers(g,k))||'<span class="note">No one</span>'}</div></div>`).join('')}</div>`;
+const head=(g,x)=>`<div class="gi"><b>${fT(g.d)}</b><span>${esc(g.b)}</span><span>${esc(g.tv)}</span>${x||''}</div>`;
+
+function drawUp(){let last='';
+ $('#up').innerHTML=ALL.filter(g=>g.st==='pre').sort((a,b)=>a.d-b.d).map(g=>{
+  let h='';const dl=fD(g.d);if(dl!==last){h+=`<div class="day">${dl}</div>`;last=dl}
+  const tm=teams(g);
+  if(g.r&&g.r!=='R1')return h+`<div class="gm">${head(g)}<div class="sides">${[0,1].map(k=>`<div class="sd"><div class="st"><span class="tn">${tm[k]?esc(tm[k]):'TBD'}${g.r==='QF'&&k?` <small>(${g.sn})</small>`:''}</span></div><span class="tbd">${g.r==='QF'&&tm[0]?'Picks reopen for this round':'Teams set by earlier rounds'}</span></div>`).join('')}</div></div>`;
+  const pct=pickers(g,1).length/P.length*100;
+  return h+`<div class="gm">${head(g)}<div><div class="cons" title="Pick split"><i style="width:${100-pct}%"></i></div>${sides(g,false)}</div></div>`;
+ }).join('');
+}
+
+function drawRes(){let last='';
+ const fin=G.filter(g=>g.st==='final').sort((a,b)=>b.d-a.d);
+ $('#rcount').textContent=`${fin.length} of ${G.length} games final · newest first`;
+ $('#rs').innerHTML=fin.map(g=>{
+  let h='';const dl=fD(g.d);if(dl!==last){h+=`<div class="day">${dl}</div>`;last=dl}
+  const right=pickers(g,g.w);
+  const got=right.length===1?`<em>Only ${esc(right[0])}</em> got it`:right.length===0?'Nobody got it':`${right.length} of ${P.length} got it`;
+  return h+`<div class="gm">${head(g,`<span class="got">${got}</span>`)}${sides(g,true)}</div>`;
+ }).join('');
+}
+
+function drawPO(){
+ const dead=new Set();ALL.forEach(g=>{if(g.r){const w=res(g);if(w!=null){const t=teams(g);if(t[1-w])dead.add(t[1-w])}}});
+ const count=(i,list)=>list.map(t=>[t,P.filter(p=>p.bn[i]===t).length]).sort((a,b)=>b[1]-a[1]);
+ const row=([t,c])=>`<div class="cr${dead.has(t)?' dead':''}"><span>${esc(t)}</span><span>${c}</span><div class="bar"><i style="width:${c/P.length*100}%"></i></div></div>`;
+ $('#qf').innerHTML=L.filter(g=>g.r==='QF').map(g=>{const f=G[g.src[0]];
+  return`<div class="qc"><h3>${esc(g.b.split(' · ')[0])}</h3><span class="note">(${g.sn}) ${esc(g.seed)} vs ${esc(f.t[0])}/${esc(f.t[1])}</span>${count(g.i,[g.seed,...f.t]).map(row).join('')}</div>`}).join('');
+ const pickedTeams=i=>[...new Set(P.map(p=>p.bn[i]))];
+ $('#sfp').innerHTML=[44,45].map(i=>`<p class="note" style="margin:10px 0 2px">${esc(ALL[i].b.split(' · ')[0])}</p>`+count(i,pickedTeams(i)).map(row).join('')).join('');
+ $('#ncp').innerHTML=count(46,pickedTeams(46)).map(row).join('');
+}
+
+function openP(n){
+ const pi=P.findIndex(p=>p.n===n);if(pi<0)return;const p=P[pi];
+ const r=standings().find(x=>x.n===n);
+ $('#pdn').textContent=n;
+ $('#pds').textContent=`#${r.rk} · ${r.W}–${r.Lo} · ${(r.pct*100).toFixed(1)}% · max ${r.max}`;
+ $('#vs').innerHTML='<option value="">Nobody (show all picks)</option>'+P.filter(x=>x.n!==n).map(x=>`<option>${esc(x.n)}</option>`).join('');
+ $('#pd').dataset.p=n;drawPicks();
+ if(!$('#pd').open)$('#pd').showModal();
+}
+function drawPicks(){
+ const p=P.find(x=>x.n===$('#pd').dataset.p),o=P.find(x=>x.n===$('#vs').value);
+ const mk=(g,side)=>{const w=res(g);return w==null?'<span class="mk p">–</span>':w===side?'<span class="mk y">✓</span>':'<span class="mk n">✗</span>'};
+ const list=G.filter(g=>!o||o.pk[g.i]!==p.pk[g.i]).sort((a,b)=>a.d-b.d);
+ let h=o?`<p class="note">${list.length} games where ${esc(p.n)} and ${esc(o.n)} disagree</p>`:'';
+ h+=list.map(g=>`<div class="pk"><span>${esc(g.t[p.pk[g.i]])}${o?` <small>${esc(o.n)}: ${esc(g.t[o.pk[g.i]])}</small>`:''}<small>${esc(g.b)} · ${fD(g.d)}</small></span>${mk(g,p.pk[g.i])}</div>`).join('');
+ if(!o)h+=`<p class="note" style="margin-top:16px">Playoff bonus picks</p>`+L.map(g=>{const wt=winner(g);return`<div class="pk"><span>${esc(p.bn[g.i])}<small>${esc(g.b)}</small></span><span class="mk ${wt==null?'p':wt===p.bn[g.i]?'y':'n'}">${wt==null?'–':wt===p.bn[g.i]?'+1':'✗'}</span></div>`}).join('');
+ $('#pdl').innerHTML=h;
+}
+
+function draw(){drawLB();drawLive();drawRes();drawUp();drawPO();if($('#pd').open)drawPicks()}
+
+$('#clock').textContent=`Preview · records through Dec 16 are real · individual picks, lines and bonus picks are placeholders`;
+$('#pdx').addEventListener('click',()=>$('#pd').close());
+$('#pd').addEventListener('click',e=>{if(e.target===$('#pd'))$('#pd').close()});
+$('#vs').addEventListener('change',drawPicks);
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-p]');if(c&&!e.target.closest('dialog'))openP(c.dataset.p);
+});
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('tr[data-p]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(c.dataset.p)}});
+draw();
+}
+</script>
+</body>
+</html>
