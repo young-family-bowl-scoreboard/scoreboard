@@ -267,7 +267,7 @@ L.forEach(g=>g.st='pre');
 
 /* members and real records; individual picks are placeholders until the form export arrives.
    miss = which of the first three games a 2-1 member got wrong (placeholder) */
-const PEOPLE=[['Cale','The Chairman',.7],['Corbin','',.66],['Riley','',.6],['Nick','',.64],['Jonathan','Uncle Jonfun',.58],['Missy','',.68],['Brendan','',.66],['Mary Kathryn','',.62],
+const PEOPLE=[['Cale','The Chairman',.7],['Corbin','',.66],['Riley','',.6],['Nick','',.64],['Jonathan','',.58],['Missy','',.68],['Brendan','',.66],['Mary Kathryn','',.62],
  ['Aimee','',.72,0],['Britton','',.7,2],['Marin','',.6,0],['Curt','',.64,1],['Hailey','',.56,2]];
 const P=PEOPLE.map(([n,nick,s,miss])=>{
  const pk=G.map(g=>g.st==='final'?(miss===g.i?1-g.w:g.w):R()<s?g.fav:1-g.fav);
