@@ -1,5 +1,7 @@
 # Family Bowl 2026–27
 
+**Live site:** https://young-family-bowl-scoreboard.github.io/scoreboard/
+
 Leaderboard and game tracker for the Family Bowl, a straight-up college football bowl pick 'em.
 
 **Status: preview.** Records through Dec 16 and the first three results are real. Individual picks, betting lines and playoff bonus picks are placeholders until the picks export from the form is loaded. Live ESPN scores are not connected yet.
