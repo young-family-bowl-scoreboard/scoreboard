@@ -148,9 +148,7 @@ def compute(games, picks):
         picked = [P[n][g["id"]] for n in P if g["id"] in P[n]]
         if g["w"] is not None:
             o["score"], o["w"] = g["score"], g["w"]
-            if picked:
-                o["got"], o["of"] = sum(1 for t in picked if t == winner(g)), len(picked)
-        elif picked and all(o["teams"]):
+        if picked and all(o["teams"]):
             o["counts"] = [sum(1 for t in picked if t == o["teams"][k]) for k in (0, 1)]
         out_games.append(o)
 

@@ -95,7 +95,8 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
 .st .tn{font-size:16px}
 .sp{font-size:13px;color:var(--mute);white-space:nowrap}
-.cons{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin:0 0 6px}
+.cons{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin:0 0 9px}
+.lc .cons{margin:8px 0 0}
 .cons i{background:var(--turf)}
 .tbd{color:var(--mute);font-size:14px}
 
@@ -306,7 +307,7 @@ function card(g,live){
   ${[0,1].map(k=>`<div class="tm"><span class="tn">${tname(g,k)}</span>${live?`<span class="sc">${g.score?g.score[k]:''}</span>`:`<span class="sp">${spread(g,k)}</span>`}${cnt(g,k)}</div>`).join('')}
   ${g.counts?bar(g):''}</div>`;
 }
-const bar=g=>{const t=g.counts[0]+g.counts[1]||1;return`<div class="cons" style="margin:8px 0 0" title="Pick split"><i style="width:${g.counts[0]/t*100}%"></i></div>`};
+const bar=g=>{const t=g.counts[0]+g.counts[1]||1;return`<div class="cons" title="Pick split"><i style="width:${g.counts[0]/t*100}%"></i></div>`};
 
 function drawLive(G){
  const lv=G.filter(g=>g.state==='in');
@@ -324,15 +325,14 @@ function drawLive(G){
 }
 
 const head=(g,x)=>`<div class="gi"><b>${fT(g.d)}</b><span>${esc(g.bowl)}</span><span>${esc(g.tv)}</span>${x||''}</div>`;
-const sides=(g,fin)=>`<div class="sides">${[0,1].map(k=>`<div class="sd${fin?(g.w===k?' won':' lost'):''}"><div class="st"><span class="tn">${tname(g,k)}${fin&&g.w===k?'<span class="wl">W</span>':''}</span>${fin?`<span class="fs">${g.score[k]}</span>`:`<span class="sp">${spread(g,k)}</span>`}</div>${fin?'':cnt(g,k)}</div>`).join('')}</div>`;
+const sides=(g,fin)=>`<div class="sides">${[0,1].map(k=>`<div class="sd${fin?(g.w===k?' won':' lost'):''}"><div class="st"><span class="tn">${tname(g,k)}${fin&&g.w===k?'<span class="wl">W</span>':''}</span>${fin?`<span class="fs">${g.score[k]}</span>`:`<span class="sp">${spread(g,k)}</span>`}</div>${cnt(g,k)}</div>`).join('')}</div>`;
 
 function drawRes(G){let last='';
  const fin=G.filter(g=>g.state==='post').sort((a,b)=>b.d-a.d);
  $('#rcount').textContent=`${fin.length} game${fin.length===1?'':'s'} final · newest first`;
  $('#rs').innerHTML=fin.length?fin.map(g=>{
   let h='';const dl=fD(g.d);if(dl!==last){h+=`<div class="day">${dl}</div>`;last=dl}
-  const got=g.pending?'Records update shortly':g.of==null?'':g.got===0?'Nobody got it':g.got===g.of?`All ${g.of} got it`:`${g.got} of ${g.of} got it`;
-  return h+`<div class="gm">${head(g,got?`<span class="got">${got}</span>`:'')}${sides(g,true)}</div>`;
+  return h+`<div class="gm">${head(g,g.pending?'<span class="got">Records update shortly</span>':'')}<div>${g.counts?bar(g):''}${sides(g,true)}</div></div>`;
  }).join(''):'<p class="note">No games final yet.</p>';
 }
 
