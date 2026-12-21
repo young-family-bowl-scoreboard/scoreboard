@@ -106,6 +106,7 @@ def compute(games, picks):
     for p in people:
         n = p["name"]
         W = L = Bw = left = alive = 0
+        hist = []
         for g in games:
             if g["w"] is None:
                 left += 1
@@ -114,6 +115,7 @@ def compute(games, picks):
                 continue
             mine = P.get(n, {}).get(g["id"])
             if mine is not None:
+                hist.append((g["date"], g["id"], int(mine == winner(g))))
                 if mine == winner(g):
                     W += 1
                 else:
@@ -122,7 +124,8 @@ def compute(games, picks):
                 Bw += 1
         pts = W + Bw
         rows.append(dict(n=n, nick=p.get("nick", ""), W=W, L=L, B=Bw,
-                         pct=round(pts / (W + L), 6) if W + L else 0, pts=pts, max=pts + left + alive))
+                         pct=round(pts / (W + L), 6) if W + L else 0, pts=pts, max=pts + left + alive,
+                         last=[h[2] for h in sorted(hist)[-5:]]))  # oldest to newest, 1 = correct
     rows.sort(key=lambda r: (-r["pct"], -r["W"], r["n"]))
     for k, r in enumerate(rows):
         r["rk"] = rows[k - 1]["rk"] if k and r["pct"] == rows[k - 1]["pct"] else k + 1

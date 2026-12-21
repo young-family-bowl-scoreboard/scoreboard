@@ -60,6 +60,9 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 .nm{text-align:left;font-weight:700;font-size:17px}
 .nm small{display:block;font-weight:500;color:var(--mute);font-size:13px}
 .pct{font:700 20px "Barlow Condensed",sans-serif}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--loss)}
+.dots i.y{background:var(--win)}
 .out{font-size:12px;font-weight:700;color:var(--loss);margin-left:6px}
 @media(max-width:560px){.hide{display:none}.pane{padding:12px}td,th{padding:8px 4px}}
 
@@ -148,10 +151,10 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
   <div class="pane">
    <div class="ph"><h2>Standings</h2><span class="note">Win % decides the title</span></div>
    <div class="scroll"><table>
-    <thead><tr><th style="text-align:center">#</th><th>Name</th><th>W–L</th><th class="hide">Bonus</th><th>Pct</th><th class="hide">Max</th></tr></thead>
+    <thead><tr><th style="text-align:center">#</th><th>Name</th><th>W–L</th><th class="hide">Bonus</th><th>Pct</th><th>Last 5</th><th class="hide">Max</th></tr></thead>
     <tbody id="lb"></tbody>
    </table></div>
-   <p class="note" style="margin:10px 0 0">Pct = (wins + bonus wins) ÷ games decided. Max = the most points still possible; "out" means they can no longer catch the leader.</p>
+   <p class="note" style="margin:10px 0 0">Pct = (wins + bonus wins) ÷ games decided. Last 5 runs oldest to newest. Max = the most points still possible; "out" means they can no longer catch the leader.</p>
   </div>
   <div id="live" class="pane">
    <div class="ph"><h2 id="livehd">Live now</h2><span class="note" id="livecount"></span></div>
@@ -179,7 +182,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
   <div class="ph"><h2>Playoff bonus picks</h2><span class="note">Correct bonus picks add a win · wrong ones cost nothing</span></div>
   <div class="qf" id="qf"></div>
   <div class="champ">
-   <div class="qc"><h3>Semifinal picks</h3><span class="note">Bracket pairing assumed</span><div id="sfp"></div></div>
+   <div class="qc"><h3>Semifinal picks</h3><div id="sfp"></div></div>
    <div class="qc"><h3>Champion picks</h3><span class="note">Tiebreaker (total points in the title game) is collected before that game</span><div id="ncp"></div></div>
   </div>
  </div>
@@ -294,6 +297,7 @@ function drawLB(){
   <td class="nm">${esc(r.n)}${r.out?'<span class="out">out</span>':''}${r.nick?`<small>${esc(r.nick)}</small>`:''}</td>
   <td>${r.W}–${r.L}</td><td class="hide">+${r.B}</td>
   <td class="pct">${(r.pct*100).toFixed(1)}%</td>
+  <td><span class="dots" role="img" aria-label="Last ${r.last.length}, oldest first: ${r.last.map(x=>x?'win':'loss').join(', ')}">${r.last.map(x=>`<i class="${x?'y':''}"></i>`).join('')}</span></td>
   <td class="hide">${r.max}</td></tr>`).join('');
 }
 

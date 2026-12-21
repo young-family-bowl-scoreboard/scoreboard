@@ -1,5 +1,6 @@
 # Never commit raw picks or keys
 picks.json
+people.json
 *.csv
 *.xlsx
 *.xls

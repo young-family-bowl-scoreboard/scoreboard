@@ -4,7 +4,7 @@
 
 Leaderboard and game tracker for the Family Bowl, a straight-up college football bowl pick 'em.
 
-**Status:** Picks are placeholders until the form export is loaded. Results, schedule, live scores and lines come from ESPN.
+**Status:** Live with everyone's real picks. Results, schedule, live scores and lines come from ESPN.
 
 ## How it works
 Nobody's individual picks are published, including in the page source. Only records and pick counts are.
@@ -25,7 +25,8 @@ Every 10 minutes, the **Update scores** GitHub Action decrypts `picks.enc`, pull
 
 ## Updating picks
 ```
-python scripts/seal_picks.py picks.json    # validates, then writes picks.enc
+python scripts/import_picks.py "export.csv"  # form export -> picks.json (names mapped by git-ignored people.json)
+python scripts/seal_picks.py                 # validates, then writes picks.enc
 git add picks.enc && git commit -m "Update picks" && git push
 ```
 Pushing `picks.enc` triggers the Action right away. The scripts need `pip install cryptography`.
