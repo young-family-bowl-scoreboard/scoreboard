@@ -264,9 +264,8 @@ async function pollEspn(){
   const r=await fetch(ESPN,{cache:'no-store'});const j=await r.json();const m={};
   for(const ev of j.events||[]){
    const c=ev.competitions[0],cs=['away','home'].map(h=>c.competitors.find(x=>x.homeAway===h));
-   const odds=(c.odds||[])[0]?.details||'';let sp=null;
-   const mm=odds.match(/^(\S+)\s+(-[\d.]+)$/);
-   if(mm){const k=cs.findIndex(x=>x.team.abbreviation===mm[1]);if(k>=0)sp={k,v:mm[2].replace('-','−')}}
+   /* spread is relative to the home team: negative = home favored. (Abbreviations in odds.details don't always match the team's.) */
+   const line=+(c.odds||[])[0]?.spread,sp=line?{k:line<0?1:0,v:'−'+Math.abs(line)}:null;
    m[ev.id]={state:ev.status.type.state,detail:ev.status.type.shortDetail||ev.status.type.detail,
     score:cs.map(x=>+x.score||0),w:cs.findIndex(x=>x.winner),date:ev.date,sp,
     teams:cs.map(x=>+x.team.id>0?x.team.location:null)};
