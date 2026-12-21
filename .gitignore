@@ -2,6 +2,10 @@
 picks.json
 *.csv
 *.xlsx
+*.xls
+*.tsv
+*.ods
+*.numbers
 .picks-key
 data.json
 __pycache__/
