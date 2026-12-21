@@ -4,7 +4,8 @@ name: Update scores
 # pick counts, and commit data.enc (encrypted with the family password) if anything changed.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Off the round minutes: GitHub delays or drops scheduled runs at busy times
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
