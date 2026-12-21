@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1410);--panel:light-dark(#f3f6f3,#131f19);--card:light-dark(#ffffff,#182720);--ink:light-dark(#10201a,#e8efe9);--mute:light-dark(#56675d,#93a69a);--line:light-dark(#dfe6e0,#24352c);--turf:light-dark(#1b6a3a,#0f3d22);--turf2:light-dark(#145530,#0b301a);--acc:#ff6a13;--win:light-dark(#17803f,#52d68e);--loss:light-dark(#c4331a,#ff7d66)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1410);--panel:light-dark(#f3f6f3,#131f19);--card:light-dark(#ffffff,#182720);--ink:light-dark(#10201a,#e8efe9);--mute:light-dark(#56675d,#93a69a);--line:light-dark(#dfe6e0,#24352c);--turf:light-dark(#1b6a3a,#0f3d22);--turf2:light-dark(#145530,#0b301a);--acc:#ff6a13;--win:light-dark(#17803f,#52d68e);--loss:light-dark(#c4331a,#ff7d66);--left:light-dark(#2068c4,#5aa2f0);--right:light-dark(#b97a10,#e0a53a)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -88,12 +88,12 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 .got{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--ink)}
 .sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .sd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.sd.won{outline:2px solid var(--win)}
+.sd.won{outline:2px solid var(--left)}
 .sd.lost{opacity:.62}
 .fs{font:800 28px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.wl{font-size:12px;font-weight:800;color:var(--win);margin-left:6px}
-/* right-side winner: gold, matching its half of the split bar */
-.sd.won:nth-child(2){outline-color:light-dark(#b97a10,#e0a53a)}
+.wl{font-size:12px;font-weight:800;color:var(--left);margin-left:6px}
+/* winners match their half of the split bar: left blue, right gold */
+.sd.won:nth-child(2){outline-color:var(--right)}
 .sd.won:nth-child(2) .wl{color:light-dark(#8f5d08,#e0a53a)}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
 .st .tn{font-size:16px}
@@ -102,8 +102,8 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 .lc .cons{margin:8px 0 0}
 .sw{display:none;width:10px;height:10px;margin-right:6px}
 .lc .sw{display:inline-block}
-.cons i,.sw{border-radius:3px;background:light-dark(#2a8f50,#3fb56f)}
-.cons i.r,.sw.r{background:light-dark(#b97a10,#e0a53a)}
+.cons i,.sw{border-radius:3px;background:var(--left)}
+.cons i.r,.sw.r{background:var(--right)}
 .tbd{color:var(--mute);font-size:14px}
 
 .qf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
