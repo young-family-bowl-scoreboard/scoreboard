@@ -1,0 +1,739 @@
+{
+ "season": "2026-27",
+ "_notes": "Game list for the Family Bowl. ids are ESPN event ids. teams[] are the names used in picks. SF pairing (Fiesta/Cotton -> Orange, Peach/Rose -> Sugar) is assumed; verify.",
+ "games": [
+  {
+   "id": "401874403",
+   "bowl": "Salute to Veterans Bowl",
+   "round": "",
+   "teams": [
+    "Kennesaw State",
+    "Tulsa"
+   ],
+   "espnTeams": [
+    "338",
+    "202"
+   ],
+   "date": "2026-12-15T22:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874404",
+   "bowl": "Frisco Football Classic",
+   "round": "",
+   "teams": [
+    "Buffalo",
+    "North Texas"
+   ],
+   "espnTeams": [
+    "2084",
+    "249"
+   ],
+   "date": "2026-12-16T02:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401932016",
+   "bowl": "San Juan Bowl",
+   "round": "",
+   "teams": [
+    "South Alabama",
+    "Fresno State"
+   ],
+   "espnTeams": [
+    "6",
+    "278"
+   ],
+   "date": "2026-12-17T00:30Z",
+   "tv": "CBSSN"
+  },
+  {
+   "id": "401874405",
+   "bowl": "Boca Raton Bowl",
+   "round": "",
+   "teams": [
+    "UConn",
+    "Florida Atlantic"
+   ],
+   "espnTeams": [
+    "41",
+    "2226"
+   ],
+   "date": "2026-12-18T16:00Z",
+   "tv": "ESPNU"
+  },
+  {
+   "id": "401874406",
+   "bowl": "Gasparilla Bowl",
+   "round": "",
+   "teams": [
+    "Cincinnati",
+    "Alabama"
+   ],
+   "espnTeams": [
+    "2132",
+    "333"
+   ],
+   "date": "2026-12-18T19:30Z",
+   "tv": "ESPN",
+   "ranks": [
+    0,
+    13
+   ]
+  },
+  {
+   "id": "401874295",
+   "bowl": "CFP first round",
+   "round": "R1",
+   "teams": [
+    "Indiana",
+    "BYU"
+   ],
+   "espnTeams": [
+    "84",
+    "252"
+   ],
+   "date": "2026-12-19T01:00Z",
+   "tv": "ESPN",
+   "ranks": [
+    9,
+    8
+   ]
+  },
+  {
+   "id": "401874296",
+   "bowl": "CFP first round",
+   "round": "R1",
+   "teams": [
+    "Iowa",
+    "Tennessee"
+   ],
+   "espnTeams": [
+    "2294",
+    "2633"
+   ],
+   "date": "2026-12-19T17:00Z",
+   "tv": "ABC/ESPN",
+   "ranks": [
+    11,
+    6
+   ]
+  },
+  {
+   "id": "401874297",
+   "bowl": "CFP first round",
+   "round": "R1",
+   "teams": [
+    "Boise State",
+    "Texas"
+   ],
+   "espnTeams": [
+    "68",
+    "251"
+   ],
+   "date": "2026-12-19T20:30Z",
+   "tv": "TNT",
+   "ranks": [
+    12,
+    5
+   ]
+  },
+  {
+   "id": "401874298",
+   "bowl": "CFP first round",
+   "round": "R1",
+   "teams": [
+    "Texas Tech",
+    "Miami"
+   ],
+   "espnTeams": [
+    "2641",
+    "2390"
+   ],
+   "date": "2026-12-20T00:30Z",
+   "tv": "TNT",
+   "ranks": [
+    10,
+    7
+   ]
+  },
+  {
+   "id": "401874407",
+   "bowl": "Myrtle Beach Bowl",
+   "round": "",
+   "teams": [
+    "App State",
+    "Middle Tennessee"
+   ],
+   "espnTeams": [
+    "2026",
+    "2393"
+   ],
+   "date": "2026-12-21T16:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874408",
+   "bowl": "Famous Idaho Potato Bowl",
+   "round": "",
+   "teams": [
+    "Western Michigan",
+    "Texas State"
+   ],
+   "espnTeams": [
+    "2711",
+    "326"
+   ],
+   "date": "2026-12-21T19:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874409",
+   "bowl": "Puerto Rico Bowl",
+   "round": "",
+   "teams": [
+    "Delaware",
+    "Miami (OH)"
+   ],
+   "espnTeams": [
+    "48",
+    "193"
+   ],
+   "date": "2026-12-22T18:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874410",
+   "bowl": "Cure Bowl",
+   "round": "",
+   "teams": [
+    "Toledo",
+    "Georgia Southern"
+   ],
+   "espnTeams": [
+    "2649",
+    "290"
+   ],
+   "date": "2026-12-22T22:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874411",
+   "bowl": "Independence Bowl",
+   "round": "",
+   "teams": [
+    "Arizona State",
+    "Washington"
+   ],
+   "espnTeams": [
+    "9",
+    "264"
+   ],
+   "date": "2026-12-23T01:30Z",
+   "tv": "ESPN",
+   "ranks": [
+    0,
+    22
+   ]
+  },
+  {
+   "id": "401874412",
+   "bowl": "New Orleans Bowl",
+   "round": "",
+   "teams": [
+    "Louisiana",
+    "Jacksonville State"
+   ],
+   "espnTeams": [
+    "309",
+    "55"
+   ],
+   "date": "2026-12-23T19:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874413",
+   "bowl": "Armed Forces Bowl",
+   "round": "",
+   "teams": [
+    "UTSA",
+    "Air Force"
+   ],
+   "espnTeams": [
+    "2636",
+    "2005"
+   ],
+   "date": "2026-12-23T22:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401915245",
+   "bowl": "Poinsettia Bowl",
+   "round": "",
+   "teams": [
+    "Stanford",
+    "Oregon State"
+   ],
+   "espnTeams": [
+    "24",
+    "204"
+   ],
+   "date": "2026-12-24T00:30Z",
+   "tv": "CW"
+  },
+  {
+   "id": "401874414",
+   "bowl": "Frisco Bowl",
+   "round": "",
+   "teams": [
+    "Liberty",
+    "New Mexico"
+   ],
+   "espnTeams": [
+    "2335",
+    "167"
+   ],
+   "date": "2026-12-24T02:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874415",
+   "bowl": "New Mexico Bowl",
+   "round": "",
+   "teams": [
+    "Wyoming",
+    "Tulane"
+   ],
+   "espnTeams": [
+    "2751",
+    "2655"
+   ],
+   "date": "2026-12-24T19:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874416",
+   "bowl": "Hawai'i Bowl",
+   "round": "",
+   "teams": [
+    "San Diego State",
+    "UNLV"
+   ],
+   "espnTeams": [
+    "21",
+    "2439"
+   ],
+   "date": "2026-12-25T00:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874417",
+   "bowl": "Pinstripe Bowl",
+   "round": "",
+   "teams": [
+    "Virginia",
+    "Northwestern"
+   ],
+   "espnTeams": [
+    "258",
+    "77"
+   ],
+   "date": "2026-12-26T17:00Z",
+   "tv": "ABC"
+  },
+  {
+   "id": "401874418",
+   "bowl": "Fenway Bowl",
+   "round": "",
+   "teams": [
+    "James Madison",
+    "Pitt"
+   ],
+   "espnTeams": [
+    "256",
+    "221"
+   ],
+   "date": "2026-12-26T19:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874419",
+   "bowl": "Duke's Mayo Bowl",
+   "round": "",
+   "teams": [
+    "Illinois",
+    "North Carolina"
+   ],
+   "espnTeams": [
+    "356",
+    "153"
+   ],
+   "date": "2026-12-26T20:30Z",
+   "tv": "ABC"
+  },
+  {
+   "id": "401874420",
+   "bowl": "68 Ventures Bowl",
+   "round": "",
+   "teams": [
+    "Marshall",
+    "Central Michigan"
+   ],
+   "espnTeams": [
+    "276",
+    "2117"
+   ],
+   "date": "2026-12-26T22:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874422",
+   "bowl": "Cactus Bowl",
+   "round": "",
+   "teams": [
+    "Minnesota",
+    "UCF"
+   ],
+   "espnTeams": [
+    "135",
+    "2116"
+   ],
+   "date": "2026-12-27T00:30Z",
+   "tv": "ABC"
+  },
+  {
+   "id": "401874423",
+   "bowl": "Military Bowl",
+   "round": "",
+   "teams": [
+    "Army",
+    "Virginia Tech"
+   ],
+   "espnTeams": [
+    "349",
+    "259"
+   ],
+   "date": "2026-12-28T19:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401915453",
+   "bowl": "Holiday Bowl",
+   "round": "",
+   "teams": [
+    "Duke",
+    "Arizona"
+   ],
+   "espnTeams": [
+    "150",
+    "12"
+   ],
+   "date": "2026-12-28T22:00Z",
+   "tv": "CW",
+   "ranks": [
+    0,
+    16
+   ]
+  },
+  {
+   "id": "401874424",
+   "bowl": "Birmingham Bowl",
+   "round": "",
+   "teams": [
+    "East Carolina",
+    "South Carolina"
+   ],
+   "espnTeams": [
+    "151",
+    "2579"
+   ],
+   "date": "2026-12-29T19:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874425",
+   "bowl": "Pop-Tarts Bowl",
+   "round": "",
+   "teams": [
+    "Oklahoma State",
+    "Clemson"
+   ],
+   "espnTeams": [
+    "197",
+    "228"
+   ],
+   "date": "2026-12-29T22:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874426",
+   "bowl": "Alamo Bowl",
+   "round": "",
+   "teams": [
+    "Houston",
+    "Oregon"
+   ],
+   "espnTeams": [
+    "248",
+    "2483"
+   ],
+   "date": "2026-12-30T02:00Z",
+   "tv": "ESPN",
+   "ranks": [
+    18,
+    17
+   ]
+  },
+  {
+   "id": "401874427",
+   "bowl": "Gator Bowl",
+   "round": "",
+   "teams": [
+    "Louisville",
+    "Auburn"
+   ],
+   "espnTeams": [
+    "97",
+    "2"
+   ],
+   "date": "2026-12-30T16:30Z",
+   "tv": "ESPN",
+   "ranks": [
+    0,
+    23
+   ]
+  },
+  {
+   "id": "401874428",
+   "bowl": "Music City Bowl",
+   "round": "",
+   "teams": [
+    "Penn State",
+    "Kentucky"
+   ],
+   "espnTeams": [
+    "213",
+    "96"
+   ],
+   "date": "2026-12-30T20:00Z",
+   "tv": "ESPN",
+   "ranks": [
+    0,
+    24
+   ]
+  },
+  {
+   "id": "401874429",
+   "bowl": "ReliaQuest Bowl",
+   "round": "",
+   "teams": [
+    "Florida",
+    "Nebraska"
+   ],
+   "espnTeams": [
+    "57",
+    "158"
+   ],
+   "date": "2026-12-31T17:00Z",
+   "tv": "ESPN",
+   "ranks": [
+    19,
+    0
+   ]
+  },
+  {
+   "id": "401874396",
+   "bowl": "Sun Bowl",
+   "round": "",
+   "teams": [
+    "SMU",
+    "UCLA"
+   ],
+   "espnTeams": [
+    "2567",
+    "26"
+   ],
+   "date": "2026-12-31T19:00Z",
+   "tv": "CBS"
+  },
+  {
+   "id": "401874430",
+   "bowl": "Las Vegas Bowl",
+   "round": "",
+   "teams": [
+    "USC",
+    "Ole Miss"
+   ],
+   "espnTeams": [
+    "30",
+    "145"
+   ],
+   "date": "2026-12-31T20:45Z",
+   "tv": "ESPN",
+   "ranks": [
+    12,
+    21
+   ]
+  },
+  {
+   "id": "401874431",
+   "bowl": "Texas Bowl",
+   "round": "",
+   "teams": [
+    "Baylor",
+    "Missouri"
+   ],
+   "espnTeams": [
+    "239",
+    "142"
+   ],
+   "date": "2027-01-01T00:30Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874432",
+   "bowl": "Citrus Bowl",
+   "round": "",
+   "teams": [
+    "Oklahoma",
+    "Wisconsin"
+   ],
+   "espnTeams": [
+    "201",
+    "275"
+   ],
+   "date": "2027-01-02T17:00Z",
+   "tv": "ABC",
+   "ranks": [
+    14,
+    25
+   ]
+  },
+  {
+   "id": "401874433",
+   "bowl": "First Responder Bowl",
+   "round": "",
+   "teams": [
+    "Memphis",
+    "Louisiana Tech"
+   ],
+   "espnTeams": [
+    "235",
+    "2348"
+   ],
+   "date": "2027-01-02T20:30Z",
+   "tv": "ABC"
+  },
+  {
+   "id": "401923399",
+   "bowl": "Arizona Bowl",
+   "round": "",
+   "teams": [
+    "Ohio",
+    "North Dakota State"
+   ],
+   "espnTeams": [
+    "195",
+    "2449"
+   ],
+   "date": "2027-01-02T21:30Z",
+   "tv": "CW"
+  },
+  {
+   "id": "401874395",
+   "bowl": "Liberty Bowl",
+   "round": "",
+   "teams": [
+    "Iowa State",
+    "LSU"
+   ],
+   "espnTeams": [
+    "66",
+    "99"
+   ],
+   "date": "2027-01-03T00:30Z",
+   "tv": "ABC"
+  },
+  {
+   "id": "401874299",
+   "bowl": "Fiesta Bowl · CFP quarterfinal",
+   "round": "QF",
+   "src": [
+    "401874298"
+   ],
+   "seed": "Utah",
+   "seedNo": 2,
+   "date": "2026-12-31T00:30Z",
+   "tv": "TNT"
+  },
+  {
+   "id": "401874320",
+   "bowl": "Cotton Bowl · CFP quarterfinal",
+   "round": "QF",
+   "src": [
+    "401874296"
+   ],
+   "seed": "Notre Dame",
+   "seedNo": 3,
+   "date": "2027-01-01T17:00Z",
+   "tv": "TNT"
+  },
+  {
+   "id": "401874342",
+   "bowl": "Peach Bowl · CFP quarterfinal",
+   "round": "QF",
+   "src": [
+    "401874295"
+   ],
+   "seed": "Georgia",
+   "seedNo": 1,
+   "date": "2027-01-01T21:00Z",
+   "tv": "ABC/ESPN"
+  },
+  {
+   "id": "401874321",
+   "bowl": "Rose Bowl · CFP quarterfinal",
+   "round": "QF",
+   "src": [
+    "401874297"
+   ],
+   "seed": "Wake Forest",
+   "seedNo": 4,
+   "date": "2027-01-02T01:00Z",
+   "tv": "ESPN"
+  },
+  {
+   "id": "401874300",
+   "bowl": "Orange Bowl · CFP semifinal",
+   "round": "SF",
+   "src": [
+    "401874299",
+    "401874320"
+   ],
+   "date": "2027-01-15T00:30Z",
+   "tv": "TNT"
+  },
+  {
+   "id": "401874301",
+   "bowl": "Sugar Bowl · CFP semifinal",
+   "round": "SF",
+   "src": [
+    "401874342",
+    "401874321"
+   ],
+   "date": "2027-01-16T00:30Z",
+   "tv": "ABC/ESPN"
+  },
+  {
+   "id": "401874322",
+   "bowl": "National Championship",
+   "round": "NC",
+   "src": [
+    "401874300",
+    "401874301"
+   ],
+   "date": "2027-01-26T00:30Z",
+   "tv": "ABC/ESPN"
+  }
+ ]
+}

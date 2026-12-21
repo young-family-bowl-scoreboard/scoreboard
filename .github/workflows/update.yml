@@ -1,0 +1,50 @@
+name: Update scores
+
+# Every 10 minutes: decrypt picks.enc, pull results from ESPN, compute standings and
+# pick counts, and commit data.enc (encrypted with the family password) if anything changed.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [picks.enc, games.json, overrides.json, scripts/**]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-scores
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography
+      - name: Build data.enc
+        env:
+          PICKS_KEY: ${{ secrets.PICKS_KEY }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          if [ -z "$PICKS_KEY" ] || [ -z "$SITE_PASSWORD" ]; then
+            echo "::error::Set the PICKS_KEY and SITE_PASSWORD repository secrets"; exit 1
+          fi
+          python scripts/build.py
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain data.enc)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data.enc
+            git commit -m "Update scores"
+            git pull --rebase --quiet
+            git push
+          else
+            echo "No change"
+          fi

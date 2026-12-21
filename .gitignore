@@ -1,0 +1,8 @@
+# Never commit raw picks or keys
+picks.json
+*.csv
+*.xlsx
+.picks-key
+data.json
+__pycache__/
+.claude/
