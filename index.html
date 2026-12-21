@@ -95,9 +95,12 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
 .st .tn{font-size:16px}
 .sp{font-size:13px;color:var(--mute);white-space:nowrap}
-.cons{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin:0 0 9px}
+.cons{display:flex;gap:3px;height:8px;margin:0 0 9px}
 .lc .cons{margin:8px 0 0}
-.cons i{background:var(--turf)}
+.sw{display:none;width:10px;height:10px;margin-right:6px}
+.lc .sw{display:inline-block}
+.cons i,.sw{border-radius:3px;background:light-dark(#2a8f50,#3fb56f)}
+.cons i.r,.sw.r{background:light-dark(#b97a10,#e0a53a)}
 .tbd{color:var(--mute);font-size:14px}
 
 .qf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -288,7 +291,7 @@ function games(){
 }
 const tname=(g,k)=>`${g.ranks&&g.ranks[k]?`<small>${g.ranks[k]}</small> `:''}${g.teams[k]?esc(g.teams[k]):'TBD'}${g.round==='QF'&&k===1&&g.seedNo?` <small>(${g.seedNo})</small>`:''}`;
 const spread=(g,k)=>g.sp&&g.sp.k===k?g.sp.v:'';
-const cnt=(g,k)=>g.counts?`<span class="cnt"><b>${g.counts[k]}</b> pick${g.counts[k]===1?'':'s'}</span>`:'';
+const cnt=(g,k)=>g.counts?`<span class="cnt"><i class="sw${k?' r':''}"></i><b>${g.counts[k]}</b> pick${g.counts[k]===1?'':'s'}</span>`:'';
 const N=()=>D.N;
 
 function drawLB(){
@@ -306,7 +309,7 @@ function card(g,live){
   ${[0,1].map(k=>`<div class="tm"><span class="tn">${tname(g,k)}</span>${live?`<span class="sc">${g.score?g.score[k]:''}</span>`:`<span class="sp">${spread(g,k)}</span>`}${cnt(g,k)}</div>`).join('')}
   ${g.counts?bar(g):''}</div>`;
 }
-const bar=g=>{const t=g.counts[0]+g.counts[1]||1;return`<div class="cons" title="Pick split"><i style="width:${g.counts[0]/t*100}%"></i></div>`};
+const bar=g=>`<div class="cons" title="Pick split">${[0,1].map(k=>g.counts[k]?`<i${k?' class="r"':''} style="flex:${g.counts[k]}"></i>`:'').join('')}</div>`;
 
 function drawLive(G){
  const lv=G.filter(g=>g.state==='in');
