@@ -79,6 +79,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 .sc{font:800 34px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .cnt{grid-column:1/-1;font-size:14px;color:var(--mute)}
 .cnt b{color:var(--ink)}
+.who{grid-column:1/-1;font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
 
 .day{margin:26px 0 8px;font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
 .gm{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
@@ -295,6 +296,8 @@ function games(){
 const tname=(g,k)=>`${g.ranks&&g.ranks[k]?`<small>${g.ranks[k]}</small> `:''}${g.teams[k]?esc(g.teams[k]):'TBD'}${g.round==='QF'&&k===1&&g.seedNo?` <small>(${g.seedNo})</small>`:''}`;
 const spread=(g,k)=>g.sp&&g.sp.k===k?g.sp.v:'';
 const cnt=(g,k)=>g.counts?`<span class="cnt"><i class="sw${k?' r':''}"></i><b>${g.counts[k]}</b> pick${g.counts[k]===1?'':'s'}</span>`:'';
+/* data.enc carries names for the current game day and the one after; only the current-day section shows them */
+const who=(g,k)=>g.who&&g.who[k].length?`<span class="who">${g.who[k].map(esc).join(', ')}</span>`:'';
 const N=()=>D.N;
 
 function drawLB(){
@@ -309,24 +312,22 @@ function drawLB(){
 
 function card(g,live){
  return`<div class="lc"><div class="lch"><span>${esc(g.bowl)} · ${esc(g.tv)}</span>${live?`<b>${esc(g.detail||'In progress')}</b>`:`<b class="ko">${fT(g.d)}</b>`}</div>
-  ${[0,1].map(k=>`<div class="tm"><span class="tn">${tname(g,k)}</span>${live?`<span class="sc">${g.score?g.score[k]:''}</span>`:`<span class="sp">${spread(g,k)}</span>`}${cnt(g,k)}</div>`).join('')}
+  ${[0,1].map(k=>`<div class="tm"><span class="tn">${tname(g,k)}</span>${live?`<span class="sc">${g.score?g.score[k]:''}</span>`:`<span class="sp">${spread(g,k)}</span>`}${cnt(g,k)}${who(g,k)}</div>`).join('')}
   ${g.counts?bar(g):''}</div>`;
 }
 const bar=g=>`<div class="cons" title="Pick split">${[0,1].map(k=>g.counts[k]?`<i${k?' class="r"':''} style="flex:${g.counts[k]}"></i>`:'').join('')}</div>`;
 
+/* The current game day: live games first, then the rest of that day's unstarted games.
+   With nothing left today, it's the next day that has games. */
 function drawLive(G){
- const lv=G.filter(g=>g.state==='in');
- if(lv.length){
-  $('#livehd').textContent='Live now';
-  $('#livecount').textContent=`${lv.length} game${lv.length===1?'':'s'} in progress`;
-  $('#lv').innerHTML=lv.map(g=>card(g,true)).join('');return;
- }
+ const lv=G.filter(g=>g.state==='in').sort((a,b)=>a.d-b.d);
  const nx=G.filter(g=>g.state==='pre'&&g.teams[0]&&g.teams[1]).sort((a,b)=>a.d-b.d);
- $('#livehd').textContent='Next up';
- if(!nx.length){$('#livecount').textContent='';$('#lv').innerHTML='<p class="note">No games scheduled.</p>';return}
- const d0=fD(nx[0].d);
- $('#livecount').textContent=`No games in progress · ${d0}`;
- $('#lv').innerHTML=nx.filter(g=>fD(g.d)===d0).map(g=>card(g,false)).join('');
+ const day=lv[0]||nx[0];
+ if(!day){$('#livehd').textContent='Next up';$('#livecount').textContent='';$('#lv').innerHTML='<p class="note">No games scheduled.</p>';return}
+ const d0=fD(day.d),later=nx.filter(g=>fD(g.d)===d0);
+ $('#livehd').textContent=lv.length?'Live now':d0===fD(new Date())?'Up next today':'Next up';
+ $('#livecount').textContent=lv.length?`${lv.length} game${lv.length===1?'':'s'} in progress${later.length?` · ${later.length} later today`:''}`:`No games in progress · ${d0}`;
+ $('#lv').innerHTML=lv.map(g=>card(g,true)).join('')+later.map(g=>card(g,false)).join('');
 }
 
 const head=(g,x)=>`<div class="gi"><b>${fT(g.d)}</b><span>${esc(g.bowl)}</span><span>${esc(g.tv)}</span>${x||''}</div>`;

@@ -1,7 +1,8 @@
 """Compute standings and per-game pick counts, then write data.enc (password-encrypted).
 
-Run by the GitHub Action every 10 minutes. The output contains records and counts only:
-never who picked what, and never tiebreaker guesses.
+Run by the GitHub Action every 10 minutes. The output contains records and counts, plus who
+picked each side of unfinished games on the current and next game days only. It never contains
+names for later or finished games, who made which bonus pick, or tiebreaker guesses.
 
     PICKS_KEY=... SITE_PASSWORD=... python scripts/build.py
     python scripts/build.py --picks picks.json --espn espn.json --plain data.json   # local testing
@@ -12,7 +13,7 @@ Options:
   --plain FILE   also write the unencrypted payload (debugging; git-ignored as data.json)
 """
 import argparse, json, os, sys, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import fbcrypto
@@ -21,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ESPN = ("https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
         "?seasontype=3&groups=80&limit=200")
 PLAYOFF = ("QF", "SF", "NC")
+NAME_DAYS = 2  # the page shows names for the current game day; one extra day covers late Action runs
+CT = timezone(timedelta(hours=-6))  # the whole season is in standard time
 
 
 def fetch_espn():
@@ -92,6 +95,10 @@ def winner(g):
     return g["teams"][g["w"]] if g.get("w") is not None and g.get("teams") else None
 
 
+def game_day(g):
+    return datetime.fromisoformat(g["date"].replace("Z", "+00:00")).astimezone(CT).date()
+
+
 def compute(games, picks):
     people = picks["people"]
     P, B = picks.get("picks", {}), picks.get("bonus", {})
@@ -138,6 +145,8 @@ def compute(games, picks):
         r["out"] = r["max"] < top
         del r["pts"]
 
+    # Same rule as the page: the current game day is the earliest one with an unfinished game.
+    named = sorted({game_day(g) for g in games if g["w"] is None and all(g.get("teams") or [None])})[:NAME_DAYS]
     out_games = []
     for g in games:
         o = dict(id=g["id"], bowl=g["bowl"], round=g["round"], date=g["date"], tv=g.get("tv", ""),
@@ -150,6 +159,8 @@ def compute(games, picks):
             o["score"], o["w"] = g["score"], g["w"]
         if picked and all(o["teams"]):
             o["counts"] = [sum(1 for t in picked if t == o["teams"][k]) for k in (0, 1)]
+            if g["w"] is None and game_day(g) in named:
+                o["who"] = [sorted(n for n in P if P[n].get(g["id"]) == o["teams"][k]) for k in (0, 1)]
         out_games.append(o)
 
     def tally(gid, options=None):
