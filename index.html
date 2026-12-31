@@ -52,10 +52,19 @@ nav a:hover,.lock:hover{background:rgba(255,255,255,.22)}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .ph h2{font-size:30px}
 .note{color:var(--mute);font-size:14px}
+summary.ph{cursor:pointer;list-style:none;min-height:44px;align-items:center;user-select:none}
+summary.ph::-webkit-details-marker{display:none}
+summary h2{display:flex;align-items:center;gap:12px}
+summary h2::before{content:"";flex:none;width:9px;height:9px;margin:0 2px;border:solid var(--mute);border-width:0 3px 3px 0;transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary h2::before{transform:translateY(-2px) rotate(45deg)}
+summary:hover h2::before{border-color:var(--ink)}
+details:not([open])>summary.ph{margin-bottom:0}
+.band:has(>.wrap>details:not([open])){padding-block:14px}
 table{width:100%;border-collapse:collapse}
 th{font-size:13px;font-weight:600;color:var(--mute);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
 th:nth-child(2){text-align:left}
 td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td:nth-child(3){white-space:nowrap}
 .rk{font:800 22px "Barlow Condensed",sans-serif;text-align:center;width:44px}
 .nm{text-align:left;font-weight:700;font-size:17px}
 .nm small{display:block;font-weight:500;color:var(--mute);font-size:13px}
@@ -148,7 +157,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
    <button type="button" class="lock" id="lock">Lock</button>
   </div>
   <nav class="scroll" aria-label="Sections">
-   <a href="#standings">Standings</a><a href="#live">Live</a><a href="#results">Results</a><a href="#upcoming">Upcoming</a><a href="#playoff">Playoff bonus</a>
+   <a href="#standings">Standings</a><a href="#live">Live</a><a href="#upcoming">Upcoming</a><a href="#results">Results</a><a href="#playoff">Playoff bonus</a>
   </nav>
  </div>
 </header>
@@ -156,42 +165,47 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-var
 <section class="band hero" id="standings">
  <div class="wrap grid">
   <div class="pane">
-   <div class="ph"><h2>Standings</h2><span class="note">Win % decides the title</span></div>
+   <details data-sec="standings" open><summary class="ph"><h2>Standings</h2><span class="note">Win % decides the title</span></summary>
    <div class="scroll"><table>
     <thead><tr><th style="text-align:center">#</th><th>Name</th><th>W–L</th><th class="hide">Bonus</th><th>Pct</th><th>Last 5</th><th class="hide">Max</th></tr></thead>
     <tbody id="lb"></tbody>
    </table></div>
    <p class="note" style="margin:10px 0 0">Pct = (wins + bonus wins) ÷ games decided. Last 5 runs oldest to newest. Max = the most points still possible; "out" means they can no longer catch the leader.</p>
+   </details>
   </div>
   <div id="live" class="pane">
-   <div class="ph"><h2 id="livehd">Live now</h2><span class="note" id="livecount"></span></div>
+   <details data-sec="live" open><summary class="ph"><h2 id="livehd">Live now</h2><span class="note" id="livecount"></span></summary>
    <div id="lv"></div>
+   </details>
   </div>
  </div>
 </section>
 
-<section class="band" id="results">
+<section class="band" id="upcoming">
  <div class="wrap">
-  <div class="ph"><h2>Results</h2><span class="note" id="rcount"></span></div>
-  <div id="rs"></div>
+  <details data-sec="upcoming" open><summary class="ph"><h2>Upcoming games</h2><span class="note">All times Central · lines from ESPN</span></summary>
+  <div id="up"></div>
+  </details>
  </div>
 </section>
 
-<section class="band" id="upcoming" style="background:var(--panel)">
+<section class="band" id="results" style="background:var(--panel)">
  <div class="wrap">
-  <div class="ph"><h2>Upcoming games</h2><span class="note">All times Central · lines from ESPN</span></div>
-  <div id="up"></div>
+  <details data-sec="results"><summary class="ph"><h2>Results</h2><span class="note" id="rcount"></span></summary>
+  <div id="rs"></div>
+  </details>
  </div>
 </section>
 
 <section class="band" id="playoff">
  <div class="wrap">
-  <div class="ph"><h2>Playoff bonus picks</h2><span class="note">Correct bonus picks add a win · wrong ones cost nothing</span></div>
+  <details data-sec="playoff" open><summary class="ph"><h2>Playoff bonus picks</h2><span class="note">Correct bonus picks add a win · wrong ones cost nothing</span></summary>
   <div class="qf" id="qf"></div>
   <div class="champ">
    <div class="qc"><h3>Semifinal picks</h3><div id="sfp"></div></div>
    <div class="qc"><h3>Champion picks</h3><span class="note">Tiebreaker (total points in the title game) is collected before that game</span><div id="ncp"></div></div>
   </div>
+  </details>
  </div>
 </section>
 </div>
@@ -205,6 +219,16 @@ const fT=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZo
 const fD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:TZ});
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?seasontype=3&groups=80&limit=200';
 const KEY='fb-key';
+
+/* ---------- collapsible sections: each device remembers what it left open ---------- */
+const SEC='fb-sections';
+let secs={};try{secs=JSON.parse(localStorage.getItem(SEC))||{}}catch{}
+document.querySelectorAll('details[data-sec]').forEach(d=>{
+ const k=d.dataset.sec;if(k in secs)d.open=secs[k];
+ d.querySelector('summary').addEventListener('click',()=>{secs[k]=!d.open;try{localStorage.setItem(SEC,JSON.stringify(secs))}catch{}});
+});
+/* jumping to a section from the top links opens it */
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{$(a.getAttribute('href')).querySelector('details').open=true}));
 
 /* ---------- decryption (PBKDF2-SHA256 → AES-256-GCM, matches scripts/fbcrypto.py) ---------- */
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
