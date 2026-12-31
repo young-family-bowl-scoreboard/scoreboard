@@ -1,16 +1,23 @@
 """Convert the organizer's form export (CSV) into picks.json. Then run seal_picks.py.
 
     python scripts/import_picks.py "export.csv"
+    python scripts/import_picks.py "quarterfinals.csv" --missing "Name"
 
-Expects one row per person and one column per game. Bowls and first-round games become regular
-picks; quarterfinal, semifinal and title-game columns become bonus picks. Stops on anything it
-cannot match. people.json (git-ignored) maps the name typed on the form to the name on the page:
+Expects one row per person and one column per game. Stops on anything it cannot match.
+- The first form (with the bowls) writes a new picks.json: bowls and first-round games become
+  regular picks; quarterfinal, semifinal and title-game columns become bonus picks. After
+  re-importing it, re-import every later form too.
+- A later form has playoff games only, posted again once the matchups are set. Those are regular
+  picks and are merged into the existing picks.json. Bonus picks are left alone.
+--missing NAME (repeatable) accepts that a person did not submit; without it, that is an error.
+people.json (git-ignored) maps the name typed on the form to the name on the page:
     {"<name on form>": {"name": "Cale", "nick": "The Chairman"}, ...}
 """
-import csv, json, re, sys
+import argparse, csv, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PLAYOFF = ("QF", "SF", "NC")
 ALIASES = {"Connecticut": "UConn", "Appalachian State": "App State", "Pittsburgh": "Pitt",
            "Miami (Ohio)": "Miami (OH)"}
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
@@ -26,7 +33,11 @@ def read_rows(path):
 
 
 def main():
-    rows = read_rows(sys.argv[1])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("csv")
+    ap.add_argument("--missing", action="append", default=[])
+    a = ap.parse_args()
+    rows = read_rows(a.csv)
     header, rows = rows[0], rows[1:]
     games = json.loads((ROOT / "games.json").read_text(encoding="utf-8"))["games"]
     people = json.loads((ROOT / "people.json").read_text(encoding="utf-8"))
@@ -59,7 +70,16 @@ def main():
             cols[i] = hit[0]["id"]
         else:
             errs.append(f"column not matched to one game: {h}")
-    errs += [f"no column for {g['bowl']}" for g in games if g["id"] not in cols.values()]
+    later = bool(cols) and all(by_id[gid]["round"] in PLAYOFF for gid in cols.values())
+    if later:
+        rounds = {by_id[gid]["round"] for gid in cols.values()}
+        errs += [f"no column for {g['bowl']}" for g in games if g["round"] in rounds and g["id"] not in cols.values()]
+        for i, gid in cols.items():  # the matchup is set, so only two teams are possible
+            teams = {team(r[i]) for r in rows if r[i].strip()}
+            if len(teams) > 2:
+                errs.append(f"{by_id[gid]['bowl']}: more than two teams picked: {sorted(map(str, teams))}")
+    else:
+        errs += [f"no column for {g['bowl']}" for g in games if g["id"] not in cols.values()]
 
     name_col = next(i for i, h in enumerate(header) if "name" in h.lower() and h.lower() != "username")
     out = {"preview": False, "people": [], "picks": {}, "bonus": {}}
@@ -78,11 +98,17 @@ def main():
             if t not in options(g):
                 errs.append(f"{n}: '{r[i]}' is not an option for {g['bowl']}")
                 continue
-            out["bonus" if g["round"] in ("QF", "SF", "NC") else "picks"][n][gid] = t
-    errs += [f"no submission from {p['name']}" for p in people.values() if p["name"] not in out["picks"]]
+            out["bonus" if g["round"] in PLAYOFF and not later else "picks"][n][gid] = t
+    everyone = {p["name"] for p in people.values()}
+    errs += [f"--missing: unknown name {n}" for n in a.missing if n not in everyone]
+    errs += [f"no submission from {n}" for n in sorted(everyone - set(out["picks"]) - set(a.missing))]
 
     if errs:
         sys.exit("\n".join("ERROR: " + e for e in errs))
+    if later:
+        new, out = out["picks"], json.loads((ROOT / "picks.json").read_text(encoding="utf-8"))
+        for n, mine in new.items():
+            out["picks"][n].update(mine)
     (ROOT / "picks.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"picks.json written: {len(rows)} people, {len(cols)} games each")
 

@@ -26,6 +26,7 @@ Every 10 minutes, the **Update scores** GitHub Action decrypts `picks.enc`, pull
 ## Updating picks
 ```
 python scripts/import_picks.py "export.csv"  # form export -> picks.json (names mapped by git-ignored people.json)
+python scripts/import_picks.py "quarterfinals.csv" --missing "Name"  # later playoff form: merged in as regular picks
 python scripts/seal_picks.py                 # validates, then writes picks.enc
 git add picks.enc && git commit -m "Update picks" && git push
 ```
