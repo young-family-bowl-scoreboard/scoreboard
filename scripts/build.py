@@ -102,14 +102,18 @@ def compute(games, picks):
         if g["round"] and g["w"] is not None:
             dead.add(g["teams"][1 - g["w"]])
 
+    # Chairman's rulings (Jan 2027): a bonus win adds a win AND a game to the percentage.
+    # A missed pick is simply a game fewer, but that person can't win the title.
+    opened = {gid for mine in P.values() for gid in mine}  # games whose picks are in
     rows = []
     for p in people:
         n = p["name"]
         W = L = Bw = left = alive = 0
+        missed = any(gid not in P.get(n, {}) for gid in opened)
         hist = []
         for g in games:
             if g["w"] is None:
-                left += 1
+                left += g["id"] not in opened or g["id"] in P.get(n, {})
                 if g["round"] in PLAYOFF and B.get(n, {}).get(g["id"]) not in dead and B.get(n, {}).get(g["id"]):
                     alive += 1
                 continue
@@ -122,21 +126,24 @@ def compute(games, picks):
                     L += 1
             if g["round"] in PLAYOFF and B.get(n, {}).get(g["id"]) == winner(g):
                 Bw += 1
-        pts = W + Bw
+        pts, played = W + Bw, W + L + Bw
         rows.append(dict(n=n, nick=p.get("nick", ""), W=W, L=L, B=Bw,
-                         pct=round(pts / (W + L), 6) if W + L else 0, pts=pts, max=pts + left + alive,
+                         pct=round(pts / played, 6) if played else 0, max=pts + left + alive,
+                         best=(pts + left + alive) / max(played + left + alive, 1),
+                         worst=0 if missed else pts / max(played + left, 1),
                          last=[h[2] for h in sorted(hist)[-5:]]))  # oldest to newest, 1 = correct
     rows.sort(key=lambda r: (-r["pct"], -r["W"], r["n"]))
     for k, r in enumerate(rows):
         r["rk"] = rows[k - 1]["rk"] if k and r["pct"] == rows[k - 1]["pct"] else k + 1
-    top = max(r["pts"] for r in rows) if rows else 0
+    # "out": even winning everything left can't reach what an eligible rival has if they lose everything left
+    top = max(r["worst"] for r in rows) if rows else 0
     ties = {}
     for r in rows:
         ties[r["rk"]] = ties.get(r["rk"], 0) + 1
     for r in rows:
         r["tie"] = ties[r["rk"]] > 1
-        r["out"] = r["max"] < top
-        del r["pts"]
+        r["out"] = r["best"] < top - 1e-9
+        del r["best"], r["worst"]
 
     out_games = []
     for g in games:
